@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+title: "ExoMol data check: level files and partition functions that do not match"
+message: "If you use this work, please cite this repository and the ExoMol database."
+type: software
+authors:
+  - alias: Lizzy
+repository-code: "https://github.com/liss-zy00/exomol-data-check"
+license: MIT
+date-released: 2026-12-30
