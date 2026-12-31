@@ -50,7 +50,6 @@ A likely cause is a polynomial meant for 1000 K and above (Sauval & Tatum 1984) 
 | You want | Go to |
 |---|---|
 | Q against the levels, 11 lists, 20 to 3000 K | [`results/pf_vs_levels.csv`](results/pf_vs_levels.csv) |
-| The message to ExoMol | [`notice_to_exomol.md`](notice_to_exomol.md) |
 
 ## Reproduce
 

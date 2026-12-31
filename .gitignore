@@ -7,4 +7,3 @@
 !code/*.py
 !results/
 !results/*.csv
-!notice_to_exomol.md
