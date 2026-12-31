@@ -91,7 +91,6 @@ Python 3 and numpy, plus pandas for `opacity.py` and matplotlib for the figure. 
 - The other ExoMolOP tables, with larger line lists (H₂O, CH₄, TiO and others), were not tested.
 - We did not repeat any published fit with corrected tables, so the effect on published amounts is an estimate.
 - The cause of the FeH excess was inferred from the numbers. We did not see the files used in 2020.
-- An AI (Claude) helped with the analysis and the checks.
 
 ## Cite and reuse
 
