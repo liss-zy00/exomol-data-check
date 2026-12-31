@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-title: "ExoMol data check: level files and partition functions that do not match"
+title: "ExoMol data check: opacity tables, level files and partition functions that do not match"
 message: "If you use this work, please cite this repository and the ExoMol database."
 type: software
 authors:

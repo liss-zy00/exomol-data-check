@@ -5,5 +5,7 @@
 !CITATION.cff
 !code/
 !code/*.py
+!figures/
+!figures/*.png
 !results/
 !results/*.csv
