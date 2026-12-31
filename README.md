@@ -1,6 +1,6 @@
 # ExoMol data check
 
-**The ready-made ExoMolOP opacity tables of FeH, TiH and AlF absorb about twice as much light as they should. In the ExoMol files, two isotopologues also carry the energy levels of a different molecule, and several older lists have partition functions that do not match their own levels.**
+**The ready-made ExoMolOP opacity tables of FeH, TiH and AlF absorb about twice as much light as they should. In the ExoMol files, two isotopologues carried the energy levels of a different molecule (ExoMol replaced or removed those files on 31 December 2026), several older lists have partition functions that do not match their own levels, and those of P₂H₂ and P₂HD are far too low at room temperature.**
 
 [ExoMol](https://www.exomol.com/) provides the line lists used to look for molecules in the atmospheres of planets and cool stars. Each list has a file with energy levels (`.states`), a file with the lines (`.trans`) and a file with the partition function Q(T) (`.pf`). Q should equal the sum over the levels. [ExoMolOP](https://arxiv.org/abs/2009.00687) turns these lists into opacity tables ready for programs such as petitRADTRANS, TauREx, NEMESIS and ARCiS. This project checks both.
 
@@ -26,12 +26,12 @@ Seen on 30 and 31 December 2026.
 
 We did not find an earlier report about FeH or TiH.
 
-**2. Two isotopologues have the levels of another one.**
+**2. Two isotopologues had the levels of another one.** We [reported both](https://github.com/ExoMol/exomol.com/issues/44). On 31 December 2026 the P₂HD file had been replaced by one of the right molecule, and the `.states` and `.trans` files of ⁸⁹Y¹⁷O were gone. This is what was there before:
 
-| List | What is wrong | Evidence |
+| List | What was wrong | Evidence |
 |---|---|---|
-| trans-P₂HD, OY-Trans | the `.states` file is the one of trans-P₂H₂ | same size (80,233,473 bytes) and the first 3 MB are identical |
-| ⁸⁹Y¹⁷O, BRYTS | the levels are those of ⁸⁹Y¹⁸O | first vibration at 814.65 cm⁻¹, against 814.68 for ¹⁸O and 855.75 for ¹⁶O. The masses give about 834. The two `.pf` files are identical |
+| trans-P₂HD, OY-Trans | the `.states` file was the one of trans-P₂H₂ | same size (80,233,473 bytes) and the first 3 MB are identical |
+| ⁸⁹Y¹⁷O, BRYTS | the levels were those of ⁸⁹Y¹⁸O | first vibration at 814.65 cm⁻¹, against 814.68 for ¹⁸O and 855.75 for ¹⁶O. The masses give about 834. The two `.pf` files are identical |
 
 **3. Partition functions too low or too high at low temperature.** The sum over the list's own levels agrees with independent sources; the `.pf` file does not.
 
@@ -61,6 +61,16 @@ A likely cause is a polynomial meant for 1000 K and above (Sauval & Tatum 1984) 
 
 **6. ExoAtom, neutral niobium (Kurucz).** Q is too high by exactly 8 at every temperature checked: 23.69 at 1000 K, against 15.69 from the levels. The lowest level has weight 2 but seems to count as 10. The same error is in the original Kurucz file, `partfn4100.dat`.
 
+**7. P₂H₂ and P₂HD: the calculation stops too early.** The levels go up to J = 25 for P₂H₂ and J = 10 for P₂HD, as the [original paper](https://doi.org/10.1063/1.5092767) says. At room temperature many molecules rotate faster than that. The `.pf` files add up only the levels present, so Q is too low, although the site gives 1000 K as the maximum temperature.
+
+| T (K) | cis-P₂H₂: Q in `.pf` | Expected | trans-P₂H₂: Q in `.pf` | Expected | trans-P₂HD: Q in `.pf` | Expected |
+|---|---|---|---|---|---|---|
+| 20 | 1,456 | 1,447 | 1,446 | 1,437 | 4,704 | 5,378 |
+| 100 | 14,631 | 16,190 | 14,585 | 16,070 | 18,775 | 60,170 |
+| 296 | 50,985 | 95,000 | 50,503 | 93,200 | 36,334 | 370,000 |
+
+At 296 K, line strengths computed with these files come out 1.9 times too strong for P₂H₂ and 10 times for P₂HD. "Expected" is the usual formula for a rotating molecule, with the constants and vibrations taken from the same levels. It matches the files within 1.2 % where they are complete (P₂H₂ at 10 to 50 K, P₂HD at 10 K). In the `.pf` files of 249 lists, Q grows with temperature as it should in all the others.
+
 **The rest is in good shape.** In 192 of the 213 lists that could be fully read, Q matches the levels within 0.2 % at 100, 296 and 1000 K. In ExoAtom, all 2.46 million levels follow g = 2J + 1.
 
 ## Find what you need
@@ -69,6 +79,7 @@ A likely cause is a polynomial meant for 1000 K and above (Sauval & Tatum 1984) 
 |---|---|
 | Q against the levels, 11 lists, 20 to 3000 K | [`results/pf_vs_levels.csv`](results/pf_vs_levels.csv) |
 | Each opacity table against its line list, 35 lists | [`results/opacity_tables.csv`](results/opacity_tables.csv) |
+| P₂H₂ and P₂HD, Q against the expected value | [`results/missing_high_j.csv`](results/missing_high_j.csv) |
 | FeH and TiH against the physical limit | [`results/opacity_ceiling.csv`](results/opacity_ceiling.csv) |
 
 ## Reproduce
@@ -76,6 +87,7 @@ A likely cause is a polynomial meant for 1000 K and above (Sauval & Tatum 1984) 
 ```bash
 python code/check.py                 # partition functions
 python code/opacity.py FeH TiH AlF   # opacity tables; without names, all 35 lists (slow)
+python code/missing_high_j.py        # P₂H₂ and P₂HD, 170 MB
 python code/figure.py
 ```
 
@@ -83,8 +95,9 @@ Python 3 and numpy, plus pandas for `opacity.py` and matplotlib for the figure. 
 
 ## Limits
 
-- Independent work, not peer reviewed. Not yet confirmed by ExoMol.
-- For P₂HD, only the size and the first 3 MB of the files were compared. The transition files were not checked.
+- Independent work, not peer reviewed. ExoMol changed two of the reported files but has not replied yet.
+- For the old P₂HD file, only the size and the first 3 MB were compared. The transition files were not checked.
+- The expected values of finding 7 leave out small effects of fast rotation, so they are good to a few percent.
 - 37 very large lists, such as CH₄ and NH₃, were not compared with their partition functions.
 - The tables were compared at 10 bar, where the lines are wider than the steps of the table. At low pressure the steps miss most narrow lines, so the sum cannot be tested this way.
 - For FeH and TiH, the right strength uses Q from Barklem & Collet, which depends on excited states that are not well measured.

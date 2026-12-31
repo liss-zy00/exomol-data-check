@@ -1,5 +1,5 @@
 """Compare ExoMol partition functions (.pf) with the direct sum over the levels (.states.bz2). Downloads about 40 MB."""
-import bz2, csv, os, urllib.request
+import bz2, csv, os, urllib.error, urllib.request
 import numpy as np
 
 URL, C2 = "https://www.exomol.com/db/", 1.438776877
@@ -13,10 +13,18 @@ def get(m, s, d, ext):
         return r.read()
 
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "results", "pf_vs_levels.csv")
+old = {}
+if os.path.exists(out):
+    for r in list(csv.reader(open(out, encoding="utf8")))[1:]:
+        old.setdefault(r[0], []).append(r)
 with open(out, "w", newline="", encoding="utf8") as h:
     w = csv.writer(h); w.writerow(["list", "T_K", "Q_in_pf", "Q_sum_of_levels", "pf_over_sum"])
     for m, s, d in LISTS:
-        rows = [l.split()[1:3] for l in bz2.decompress(get(m, s, d, "states.bz2")).decode().splitlines() if l.strip()]
+        try:
+            states = get(m, s, d, "states.bz2")
+        except urllib.error.HTTPError as e:   # YO: ExoMol removed the file on 31 December 2026; keep the values measured before
+            print(s, d, "not on the site any more:", e.code); w.writerows(old.get(f"{s}__{d}", [])); continue
+        rows = [l.split()[1:3] for l in bz2.decompress(states).decode().splitlines() if l.strip()]
         E, g = np.array(rows, float).T
         q = {float(a[0]): float(a[1]) for a in (l.split() for l in get(m, s, d, "pf").decode().splitlines()) if a}
         for t in T:
