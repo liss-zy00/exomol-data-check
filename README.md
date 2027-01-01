@@ -1,12 +1,25 @@
 # ExoMol data check
 
-**The ready-made ExoMolOP opacity tables of FeH, TiH and AlF absorb about twice as much light as they should. In the ExoMol files, two isotopologues carried the energy levels of a different molecule (ExoMol replaced or removed those files on 31 December 2026), several older lists have partition functions that do not match their own levels, and those of P₂H₂ and P₂HD are far too low at room temperature.**
+**The ready-made ExoMolOP opacity tables of FeH, TiH and AlF absorb about twice as much light as they should. In the ExoMol files, two isotopologues carried the energy levels of a different molecule, several older lists have partition functions that do not match their own levels, and those of P₂H₂ and P₂HD were far too low at room temperature. After our notice, ExoMol corrected both sets of levels and the partition functions of P₂H₂, P₂HD and C₃.**
 
 [ExoMol](https://www.exomol.com/) provides the line lists used to look for molecules in the atmospheres of planets and cool stars. Each list has a file with energy levels (`.states`), a file with the lines (`.trans`) and a file with the partition function Q(T) (`.pf`). Q should equal the sum over the levels. [ExoMolOP](https://arxiv.org/abs/2009.00687) turns these lists into opacity tables ready for programs such as petitRADTRANS, TauREx, NEMESIS and ARCiS. This project checks both.
 
 ## Findings
 
-Seen on 30 and 31 December 2026.
+Seen on 30 and 31 December 2026, before the corrections.
+
+**Corrected by ExoMol, checked by us on 1 January 2027:**
+
+| List | Q or level before | Now | Our value |
+|---|---|---|---|
+| cis-P₂H₂, Q at 296 K | 50,985 | 95,031 | 95,000 |
+| trans-P₂H₂, Q at 296 K | 50,503 | 93,190 | 93,200 |
+| trans-P₂HD, Q at 296 K | 36,334 | 369,839 | 370,000 |
+| ¹²C₃, Q at 100 K | 246.7 | 202.5 | 202.5 |
+| ⁸⁹Y¹⁷O, first vibration (cm⁻¹) | 814.65 | 834.24 | about 834 |
+| trans-P₂HD, levels | those of trans-P₂H₂ | the right molecule | |
+
+One thing is left in ⁸⁹Y¹⁷O: its `.pf` file is still identical to the one of ⁸⁹Y¹⁸O. At 296 K it gives 2,391, and the new levels add up to 13,651, because they now include the nuclear spin of ¹⁷O.
 
 **1. Three ready-made opacity tables are about two times too strong.** We added up all the absorption in each table and divided it by the sum of its own line list. We tested the 35 lists small enough. At 1000 K, 32 agree within 11 %. Three do not:
 
@@ -26,7 +39,7 @@ Seen on 30 and 31 December 2026.
 
 We did not find an earlier report about FeH or TiH.
 
-**2. Two isotopologues had the levels of another one.** We [reported both](https://github.com/ExoMol/exomol.com/issues/44). On 31 December 2026 the P₂HD file had been replaced by one of the right molecule, and the `.states` and `.trans` files of ⁸⁹Y¹⁷O were gone. This is what was there before:
+**2. Two isotopologues had the levels of another one.** We [reported both](https://github.com/ExoMol/exomol.com/issues/44). Both have been replaced. This is what was there before:
 
 | List | What was wrong | Evidence |
 |---|---|---|
@@ -57,11 +70,11 @@ A likely cause is a polynomial meant for 1000 K and above (Sauval & Tatum 1984) 
 | ¹²CH, MoLLIST | 0.53 at 1000 K | extra levels labelled B(²Σ⁻) that mostly repeat ground-state levels. Here the `.pf` is the right one |
 | ⁶LiF, MoLLIST | 1.14 at 1000 K | `.pf` looks like that of ⁷LiF times 6/8, without the change of mass |
 
-**5. C₃, AtLast.** The `.pf` of ¹²C₃ is 22 % above the sum of the current levels at 100 K and 17 % above at 300 K.
+**5. C₃, AtLast (corrected).** The `.pf` of ¹²C₃ was 22 % above the sum of the current levels at 100 K and 17 % above at 300 K.
 
 **6. ExoAtom, neutral niobium (Kurucz).** Q is too high by exactly 8 at every temperature checked: 23.69 at 1000 K, against 15.69 from the levels. The lowest level has weight 2 but seems to count as 10. The same error is in the original Kurucz file, `partfn4100.dat`.
 
-**7. P₂H₂ and P₂HD: the calculation stops too early.** The levels go up to J = 25 for P₂H₂ and J = 10 for P₂HD, as the [original paper](https://doi.org/10.1063/1.5092767) says. At room temperature many molecules rotate faster than that. The `.pf` files add up only the levels present, so Q is too low, although the site gives 1000 K as the maximum temperature.
+**7. P₂H₂ and P₂HD: the calculation stops too early (Q corrected).** The levels go up to J = 25 for P₂H₂ and J = 10 for P₂HD, as the [original paper](https://doi.org/10.1063/1.5092767) says. At room temperature many molecules rotate faster than that. The `.pf` files added up only the levels present, so Q was too low, although the site gives 1000 K as the maximum temperature.
 
 | T (K) | cis-P₂H₂: Q in `.pf` | Expected | trans-P₂H₂: Q in `.pf` | Expected | trans-P₂HD: Q in `.pf` | Expected |
 |---|---|---|---|---|---|---|
@@ -69,7 +82,7 @@ A likely cause is a polynomial meant for 1000 K and above (Sauval & Tatum 1984) 
 | 100 | 14,631 | 16,190 | 14,585 | 16,070 | 18,775 | 60,170 |
 | 296 | 50,985 | 95,000 | 50,503 | 93,200 | 36,334 | 370,000 |
 
-At 296 K, line strengths computed with these files come out 1.9 times too strong for P₂H₂ and 10 times for P₂HD. "Expected" is the usual formula for a rotating molecule, with the constants and vibrations taken from the same levels. It matches the files within 1.2 % where they are complete (P₂H₂ at 10 to 50 K, P₂HD at 10 K). In the `.pf` files of 249 lists, Q grows with temperature as it should in all the others.
+At 296 K, line strengths computed with those files came out 1.9 times too strong for P₂H₂ and 10 times for P₂HD. "Expected" is the usual formula for a rotating molecule, with the constants and vibrations taken from the same levels. It matches the files within 1.2 % where they are complete (P₂H₂ at 10 to 50 K, P₂HD at 10 K). In the `.pf` files of 249 lists, Q grows with temperature as it should in all the others.
 
 **The rest is in good shape.** In 192 of the 213 lists that could be fully read, Q matches the levels within 0.2 % at 100, 296 and 1000 K. In ExoAtom, all 2.46 million levels follow g = 2J + 1.
 
